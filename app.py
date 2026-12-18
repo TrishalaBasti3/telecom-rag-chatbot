@@ -9,11 +9,22 @@ Run:  streamlit run app.py
 
 from __future__ import annotations
 
+import os
+
 import streamlit as st
 
-from telecom_chatbot.bootstrap import ensure_ingested
-from telecom_chatbot.chain import build_chain
-from telecom_chatbot.sample_questions import SAMPLE_QUESTIONS
+# Bridge Streamlit Cloud secrets into the environment BEFORE importing the
+# telecom_chatbot package, so config.py sees GROQ_API_KEY. Wrapped in try/except
+# because st.secrets raises if no secrets file exists (e.g. pure local runs).
+try:
+    if "GROQ_API_KEY" in st.secrets:
+        os.environ["GROQ_API_KEY"] = str(st.secrets["GROQ_API_KEY"])
+except Exception:
+    pass
+
+from telecom_chatbot.bootstrap import ensure_ingested  # noqa: E402
+from telecom_chatbot.chain import build_chain  # noqa: E402
+from telecom_chatbot.sample_questions import SAMPLE_QUESTIONS  # noqa: E402
 
 st.set_page_config(page_title="NovaCell Care Assistant", page_icon="📶")
 

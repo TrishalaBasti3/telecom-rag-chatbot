@@ -63,14 +63,18 @@ LLM_MODEL = "qwen/qwen3.8-27b"
 LLM_TEMPERATURE = 0
 LLM_REASONING_FORMAT = "parsed"
 
+# Read at import for convenience; always re-read fresh in require_groq_key()
+# so a key injected after import (e.g. Streamlit Cloud secrets) is still seen.
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 
 def require_groq_key() -> str:
     """Return the Groq API key or raise a clear error if it is missing."""
-    if not GROQ_API_KEY:
+    key = os.getenv("GROQ_API_KEY")
+    if not key:
         raise RuntimeError(
-            "GROQ_API_KEY is not set. Copy .env.example to .env and add your "
-            "key from https://console.groq.com"
+            "GROQ_API_KEY is not set. Locally: copy .env.example to .env and "
+            "add your key. On Streamlit Cloud: add it under Settings > Secrets "
+            'as  GROQ_API_KEY = "gsk_...".  Get a key at https://console.groq.com'
         )
-    return GROQ_API_KEY
+    return key
