@@ -1,0 +1,12 @@
+# Runtime dependencies for cloud deploy (Streamlit Community Cloud / HF Spaces).
+# Mirrors pyproject.toml. sentence-transformers pulls in torch automatically.
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-groq>=0.2.0
+langchain-chroma>=0.1.4
+langchain-huggingface>=0.1.0
+sentence-transformers>=3.0.0
+chromadb>=0.5.0
+pypdf>=5.0.0
+python-dotenv>=1.0.0
+streamlit>=1.37.0
