@@ -18,7 +18,7 @@ from .config import (
     LLM_TEMPERATURE,
     require_groq_key,
 )
-from .retriever import context_retriever
+from .retriever import build_context_retriever
 
 SYSTEM_PROMPT = """\
 You are NovaCell's telecom customer-care assistant. You help subscribers with \
@@ -66,6 +66,7 @@ def build_chain():
     Output: str               (the assistant's answer)
     """
     llm = build_llm()
+    context_retriever = build_context_retriever()
     return (
         {
             "context": (lambda x: x["question"]) | context_retriever,

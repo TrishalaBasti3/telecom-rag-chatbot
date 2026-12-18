@@ -60,6 +60,12 @@ def get_context(question: str) -> str:
     return _format_documents(results)
 
 
-# A Runnable that maps a question string → formatted context string.
-# Composed into the LCEL chain in chain.py.
-context_retriever = _build_parallel_retriever() | RunnableLambda(_format_documents)
+def build_context_retriever():
+    """Build a Runnable mapping a question → formatted context string.
+
+    Built lazily (not at import) so it binds to the collections as they exist
+    *after* any first-run ingestion. Binding at import time would capture
+    collection handles that ingestion later deletes and recreates, causing
+    "Collection does not exist" errors on a fresh deploy.
+    """
+    return _build_parallel_retriever() | RunnableLambda(_format_documents)
