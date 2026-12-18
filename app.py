@@ -13,6 +13,12 @@ import os
 
 import streamlit as st
 
+# Build the vector store fresh in memory on this host. Streamlit Cloud reuses
+# disk across hot-reloads/deploys, where a persisted Chroma store can keep stale
+# collection ids alive. In-memory rebuilds cleanly each start (data is tiny).
+# Set BEFORE importing the package so the first client is created in this mode.
+os.environ.setdefault("TELECOM_CHROMA_INMEMORY", "1")
+
 # Bridge Streamlit Cloud secrets into the environment BEFORE importing the
 # telecom_chatbot package, so config.py sees GROQ_API_KEY. Wrapped in try/except
 # because st.secrets raises if no secrets file exists (e.g. pure local runs).

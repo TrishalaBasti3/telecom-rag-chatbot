@@ -10,6 +10,7 @@ keeps every view consistent.
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 
 import chromadb
@@ -22,12 +23,20 @@ from .embeddings import get_embeddings
 
 @lru_cache(maxsize=1)
 def get_client() -> "chromadb.ClientAPI":
-    """Return a process-wide singleton persistent ChromaDB client."""
+    """Return a process-wide singleton ChromaDB client.
+
+    In-memory mode (TELECOM_CHROMA_INMEMORY=1) builds a fresh store in RAM each
+    process start. The Streamlit app uses this on hosts that hot-reload and reuse
+    disk between deploys, where a persisted store can keep stale collection ids
+    alive ("Collection [uuid] does not exist"). The data is tiny, so rebuilding
+    on startup costs only seconds. Otherwise a persistent on-disk client is used
+    (local CLI / ingest scripts), satisfying restartability (NFR-05).
+    """
+    settings = Settings(anonymized_telemetry=False)
+    if os.getenv("TELECOM_CHROMA_INMEMORY") == "1":
+        return chromadb.EphemeralClient(settings=settings)
     CHROMA_DIR.mkdir(parents=True, exist_ok=True)
-    return chromadb.PersistentClient(
-        path=str(CHROMA_DIR),
-        settings=Settings(anonymized_telemetry=False),
-    )
+    return chromadb.PersistentClient(path=str(CHROMA_DIR), settings=settings)
 
 
 def get_collection(name: str) -> Chroma:
